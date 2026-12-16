@@ -1,0 +1,430 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+/* Panel "lit" state: real hover on mouse devices, or [data-lit] (touch: card in the middle of the screen). */
+@custom-variant lit {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-lit] {
+    @slot;
+  }
+}
+
+/*
+ * Fonts: --font-display, --font-serif, --font-sans, --font-mono are set by
+ * next/font on <body> (src/app/layout.tsx). Tailwind's built-in font-sans,
+ * font-serif and font-mono utilities read those variables directly.
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-copper: var(--copper);
+  --color-copper-soft: var(--copper-soft);
+  --color-card-lit: var(--card-lit);
+  --color-positive: var(--positive);
+  --color-icon-tint: var(--icon-tint);
+  --color-faint: var(--muted-text);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/*
+ * Themes. Dark is the default (html.dark). html.light is the "daylight studio" theme,
+ * toggled by ThemeToggle. Any element with class "dark" re-applies the dark tokens to its
+ * subtree: the nav, hero and Contact stay dark in both themes.
+ */
+:root,
+.dark {
+  color-scheme: dark;
+  --radius: 0.625rem;
+
+  --background: #09090b; /* page canvas */
+  --foreground: #fafafa; /* primary text */
+  --card: #121215; /* card surfaces */
+  --card-foreground: #fafafa;
+  --popover: #121215;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #18181b;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa; /* secondary text */
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.08); /* 1px solid hairline */
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: #a1a1aa;
+
+  /* One accent: copper from the studio lamp. Rail, active dot, key figure. ~7:1 on #09090B. */
+  --copper: #d4915e;
+  --muted-text: #85858b; /* meta and captions only */
+
+  /* Panel and chip states */
+  --hairline: rgba(255, 255, 255, 0.06); /* card ring */
+  --card-lit: #16161a; /* lit surface step */
+  --copper-soft: #f2c9a4; /* lit titles and readouts */
+  --copper-ring: rgba(212, 145, 94, 0.35);
+  --copper-drop: rgba(212, 145, 94, 0.45);
+  --copper-spot: rgba(212, 145, 94, 0.26);
+  --copper-wash: rgba(212, 145, 94, 0.16);
+  --positive: #64d6a5;
+  --icon-tint: var(--muted-foreground); /* card and chip icons at rest */
+  --scroll-thumb: rgba(255, 255, 255, 0.14);
+
+  /* Motion: one curve, few durations. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-enter: 400ms;
+
+  /* z-index layering (hero) */
+  --z-back-text: 0; /* "MUHAMMAD" */
+  --z-portrait: 10; /* hero portrait + gradient mask */
+  --z-front-text: 20; /* "SULEMAN" */
+  --z-floating: 30; /* floating 3D icons */
+  --z-nav: 50; /* navigation / overlays */
+}
+
+/* The page canvas outside the dark-scoped bands (used by the hero/Contact edge fades). */
+:root {
+  --page: #09090b;
+}
+
+/* Daylight studio: warm paper, ink text, a deeper copper (5.2:1 on the page). */
+:root.light {
+  color-scheme: light;
+  --page: #f6f3ee;
+
+  --background: #f6f3ee;
+  --foreground: #1a1714;
+  --card: #fffdf9;
+  --card-foreground: #1a1714;
+  --popover: #fffdf9;
+  --popover-foreground: #1a1714;
+  --primary: #1a1714;
+  --primary-foreground: #f6f3ee;
+  --secondary: #ece7e0;
+  --secondary-foreground: #1a1714;
+  --muted: #ece7e0;
+  --muted-foreground: #48433d; /* 8.8:1 on paper */
+  --accent: #ece7e0;
+  --accent-foreground: #1a1714;
+  --border: rgba(26, 23, 20, 0.1);
+  --input: rgba(26, 23, 20, 0.1);
+  --ring: #736d66;
+
+  --copper: #a84a12; /* burnt orange, 5.2:1 on paper */
+  --muted-text: #5e5852; /* 6.3:1 */
+
+  --hairline: rgba(26, 23, 20, 0.08);
+  --card-lit: #fff8f1;
+  --copper-soft: #8f3c10; /* lit titles, 6.9:1 */
+  --copper-ring: rgba(168, 74, 18, 0.45);
+  --copper-drop: rgba(168, 74, 18, 0.18);
+  --copper-spot: rgba(240, 132, 64, 0.16);
+  --copper-wash: rgba(240, 132, 64, 0.08);
+  --icon-tint: var(--copper); /* card and chip icons carry the accent in light */
+  --positive: #2f7d57;
+  --scroll-thumb: rgba(26, 23, 20, 0.2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* Scrollbar track = page colour, so no lighter strip runs down the right edge. */
+  /* Canvas = theme background: Chrome can draw a thin scrollbar's track see-through, so the
+     canvas must match the theme or a dark strip shows down the right edge in light mode. */
+  html {
+    background-color: var(--background);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) var(--background);
+  }
+  /* No body background: the page canvas (html) carries it, so the fixed PageSwarm at z -1
+     can sit between the canvas and the content. */
+  body {
+    @apply text-foreground font-sans;
+  }
+}
+
+/* Big condensed headline type (Anton). */
+@utility font-display {
+  font-family: var(--font-display), Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+}
+
+/* 1px solid rgba(255,255,255,0.08) hairline. */
+@utility hairline {
+  border: 1px solid var(--border);
+}
+
+/* ---------------------------------------------------------------------------
+ * Type scale. Anton (.font-display) is reserved for the hero name only.
+ * Everything else is Inter at 400/500, sentence case, no italic.
+ * JetBrains Mono (type-mono) only for dates, figures and code.
+ * ------------------------------------------------------------------------- */
+
+/* Closing statement heading. */
+@utility type-h1 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--foreground);
+}
+
+/* Section headings. */
+@utility type-h2 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+
+/* Card / item titles. */
+@utility type-h3 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+
+/* Hero subhead / intros: 18-20, secondary. */
+@utility type-lead {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+/* Body copy: 15/24, secondary. */
+@utility type-body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+/* Labels, nav, captions: 13-14, sentence case, no tracking. */
+@utility type-label {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+
+/* Dates, figures, code, stack names: mono 12, tabular. */
+@utility type-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-text);
+}
+
+/* Big numbers. */
+@utility type-stat {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+/* ---------------------------------------------------------------------------
+ * Hero stage. Every hero layer is sized from the stage's own box
+ * (container query units), so the whole composition (portrait, stacked
+ * names, text block) fits the first screen at any size and is centred
+ * vertically.
+ *   --ph/--pw portrait height/width (cutout is 1599x1494, capped at 1040px wide
+ *             so the 1599w source never upscales at DPR 1.5)
+ *   --F       name font size (both lines)
+ *   --pt      portrait top        --nt  "MUHAMMAD" top (over the face)
+ *   --st      "SULEMAN" top       --ft  text block top
+ *   --icon    floating 3D icon size
+ * ------------------------------------------------------------------------- */
+:root {
+  --nav-h: 64px;
+}
+
+.hero-stage {
+  container-type: size;
+  /* room for the text block under the names (role line, lead, pill) */
+  --foot-h: 48px;
+  /* names: "MUHAMMAD" spans ~56% of the width (4.34 x F), capped by height */
+  --F: min(13cqw, 32cqh);
+  /* portrait: never upscaled, and small enough that head + names + text block fit one screen */
+  --ph: min(calc(94cqw / 1.07), calc(1040px / 1.07), 84cqh, calc((97cqh - var(--foot-h) - 1.8 * var(--F)) / 0.17));
+  --pw: calc(var(--ph) * 1.07);
+  --used: calc(0.17 * var(--ph) + 1.8 * var(--F) + 3cqh + var(--foot-h));
+  /* spare height goes mostly above the group, so the hero has no empty band before the next section */
+  --pt: max(2cqh, calc((100cqh - var(--used)) * 0.8));
+  --nt: calc(var(--pt) + 0.17 * var(--ph));
+  --st: calc(var(--nt) + 0.92 * var(--F));
+  --ft: calc(var(--st) + 0.88 * var(--F) + 3cqh);
+  --icon: clamp(72px, min(12cqw, 22cqh), 220px);
+}
+
+/* Phones and portrait tablets (below md): the stage is the full screen. Bigger names (MUHAMMAD ~83% wide) over the face, a
+   portrait that bleeds past the edges, the role line + social links pinned near the bottom on
+   the dark of the jacket (not on the chin), and four icons in pairs above the head. */
+@media (max-width: 767px) {
+  .hero-stage {
+    /* role chips, up to 2 rows (72) + gap (16) + boxed social links (40) */
+    --foot-h: 128px;
+    --F: min(19cqw, 14cqh);
+    --ph: min(calc(155cqw / 1.07), calc(1040px / 1.07), 78cqh, calc((97cqh - var(--foot-h) - 1.8 * var(--F)) / 0.17));
+    /* portrait foot sits on the stage bottom, so no empty band under the hero */
+    --pt: max(2cqh, min(calc(100cqh - var(--ph)), calc((100cqh - var(--used)) * 0.7)));
+    /* MUHAMMAD sits above the head (hair tucks under its lower edge) so it reads in full;
+       SULEMAN drops onto the neck, so the face is framed between the two names */
+    --nt: calc(var(--pt) + 0.04 * var(--ph) - 0.72 * var(--F));
+    --st: calc(var(--pt) + 0.17 * var(--ph) + 2 * var(--F));
+    /* foot pinned close to the bottom edge, so no dead band under the social links */
+    --ft: calc(100cqh - var(--foot-h) - 20px);
+    --icon: clamp(64px, 18cqw, 104px);
+  }
+  .hero-portrait {
+    mask-image: linear-gradient(to bottom, black 55%, transparent 95%);
+  }
+  .hero-stage .hero-icon {
+    left: var(--xm, var(--x));
+    top: var(--ym, var(--y));
+  }
+}
+
+.hero-portrait {
+  position: absolute;
+  top: var(--pt);
+  left: calc(50% - var(--pw) / 2);
+  width: var(--pw);
+  /* fully faded before the stage bottom (100cqh - pt from the portrait top), so the hero's
+     overflow clip never cuts the jacket in a straight line */
+  mask-image: linear-gradient(
+    to bottom,
+    black min(60%, calc(100cqh - var(--pt) - 220px)),
+    transparent min(94%, calc(100cqh - var(--pt) - 8px))
+  );
+}
+
+.hero-name-back,
+.hero-name-front {
+  position: absolute;
+  inset-inline: 0;
+  font-size: var(--F);
+}
+.hero-name-back {
+  top: var(--nt);
+}
+.hero-name-front {
+  top: var(--st);
+}
+
+.hero-foot {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--ft);
+}
+
+/* Floating 3D icons: fixed spots, a slow lift-and-tilt "in the air". */
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translateY(0) rotate(var(--r0, 0deg));
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-14px) rotate(var(--r1, 0deg));
+  }
+}
+
+.hero-icon {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--icon);
+  transform: translate(-50%, -50%) rotate(var(--r0, 0deg));
+  animation: hero-float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-icon {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Scroll reveal (every block after the hero): tied to the block's own position in the
+ * viewport (CSS scroll-driven animation, runs on the compositor, no JS).
+ *   - entering at the bottom edge: fades in and rises over its first 160px
+ *   - leaving at the top edge: fades out and lifts over its last 160px
+ * Scrolling up plays both in reverse, so content fades out at the bottom and back in at
+ * the top. Browsers without `animation-timeline` and reduced-motion users get static content.
+ * The two animations never overlap in time, and their fill modes are one-sided
+ * (in: backwards, out: forwards) so neither overrides the other.
+ * ------------------------------------------------------------------------- */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.98);
+  }
+}
+@keyframes reveal-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.98);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation-name: reveal-in, reveal-out;
+      animation-duration: auto, auto;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.64, 0, 0.78, 0);
+      animation-fill-mode: backwards, forwards;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% entry 160px,
+        exit calc(100% - 160px) exit 100%;
+    }
+  }
+}
