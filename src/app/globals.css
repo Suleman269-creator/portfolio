@@ -164,8 +164,7 @@
     scrollbar-width: thin;
     scrollbar-color: var(--scroll-thumb) var(--background);
   }
-  /* No body background: the page canvas (html) carries it, so the fixed PageSwarm at z -1
-     can sit between the canvas and the content. */
+  /* No body background: the page canvas (html) carries it. */
   body {
     @apply text-foreground font-sans;
   }
@@ -352,6 +351,14 @@
   inset-inline: 0;
   font-size: var(--F);
 }
+/* Names are TechText canvases: the box is 1.6F tall and pulled up 0.36F, so its centre stays
+   where the 0.88 line box's centre was (0.44F), with room above for the selection frame and
+   its label at every size (1.3F clipped the label on phones). */
+.hero-name-back,
+.hero-name-front {
+  height: calc(var(--F) * 1.6);
+  margin-top: calc(var(--F) * -0.36);
+}
 .hero-name-back {
   top: var(--nt);
 }
@@ -393,38 +400,150 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Scroll reveal (every block after the hero): tied to the block's own position in the
- * viewport (CSS scroll-driven animation, runs on the compositor, no JS).
- *   - entering at the bottom edge: fades in and rises over its first 160px
- *   - leaving at the top edge: fades out and lifts over its last 160px
- * Scrolling up plays both in reverse, so content fades out at the bottom and back in at
- * the top. Browsers without `animation-timeline` and reduced-motion users get static content.
- * The two animations never overlap in time, and their fill modes are one-sided
- * (in: backwards, out: forwards) so neither overrides the other.
+ * Hero motion. Portrait: fades in and settles on load, breathes slowly and, with a mouse,
+ * turns toward the cursor in 3D and carries a copper rim light on the cursor's side. Every layer also shifts with the cursor (--hx/--hy from
+ * HeroParallax), nearer layers further. `translate` composes with the icons' float `transform`.
  * ------------------------------------------------------------------------- */
-@keyframes reveal-in {
+/* Copper rim light: the silhouette minus itself shifted away from the light leaves a thin edge
+   on the side facing the light (--lx/--ly, a unit direction). The edge is filled with a copper
+   gradient brightest toward the light and screened over the portrait. Mouse: HeroParallax points
+   it at the cursor. Touch: it drifts round the figure (registered props, so they interpolate). */
+@property --lx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.7;
+}
+@property --ly {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: -0.7;
+}
+.hero-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transform-origin: 50% 25%;
+  background: radial-gradient(
+    75% 65% at calc(50% + var(--lx) * 45%) calc(35% + var(--ly) * 45%),
+    rgba(255, 214, 172, 0.95),
+    rgba(234, 163, 108, 0.75) 40%,
+    rgba(212, 145, 94, 0) 85%
+  );
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position:
+    0 0,
+    calc(var(--lx) * -9px) calc(var(--ly) * -9px);
+  mask-composite: subtract;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position:
+    0 0,
+    calc(var(--lx) * -9px) calc(var(--ly) * -9px);
+  -webkit-mask-composite: source-out;
+}
+/* one slow lap: top-right, right, bottom-right ... */
+@keyframes hero-light {
+  0%, 100% { --lx: 0.71; --ly: -0.71; }
+  12.5% { --lx: 1; --ly: 0; }
+  25% { --lx: 0.71; --ly: 0.71; }
+  37.5% { --lx: 0; --ly: 1; }
+  50% { --lx: -0.71; --ly: 0.71; }
+  62.5% { --lx: -1; --ly: 0; }
+  75% { --lx: -0.71; --ly: -0.71; }
+  87.5% { --lx: 0; --ly: -1; }
+}
+@keyframes hero-portrait-in {
   from {
     opacity: 0;
-    transform: translateY(32px) scale(0.98);
+    scale: 1.04;
   }
 }
-@keyframes reveal-out {
+@keyframes hero-breathe {
   to {
-    opacity: 0;
-    transform: translateY(-24px) scale(0.98);
+    scale: 1.015;
   }
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation-name: reveal-in, reveal-out;
-      animation-duration: auto, auto;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.64, 0, 0.78, 0);
-      animation-fill-mode: backwards, forwards;
-      animation-timeline: view(), view();
-      animation-range:
-        entry 0% entry 160px,
-        exit calc(100% - 160px) exit 100%;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-portrait {
+    translate: calc(var(--hx, 0) * -12px) calc(var(--hy, 0) * -8px);
+    transform: perspective(1400px) rotateY(calc(var(--hx, 0) * 5deg)) rotateX(calc(var(--hy, 0) * -3deg));
+    transform-origin: 50% 30%;
+    animation: hero-portrait-in 1.4s var(--ease) both;
+  }
+  .hero-portrait img,
+  .hero-rim {
+    transform-origin: 50% 25%;
+    animation: hero-breathe 7s ease-in-out 1.4s infinite alternate;
+  }
+  .hero-name-back {
+    translate: calc(var(--hx, 0) * -6px) calc(var(--hy, 0) * -4px);
+  }
+  .hero-name-front {
+    translate: calc(var(--hx, 0) * -20px) calc(var(--hy, 0) * -12px);
+  }
+  .hero-icon {
+    translate: calc(var(--hx, 0) * -30px) calc(var(--hy, 0) * -18px);
+  }
+}
+/* touch: no cursor, so the rim light drifts round the figure */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .hero-stage {
+    animation: hero-light 16s linear infinite;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Rail star (after React Bits StarBorder, rebuilt for a straight line): a copper star with a
+ * fading trail travels down the trace rail and loops. ::after is the trail, ::before the head.
+ * The rail clips them vertically only (clip-path), so the head's bloom can spill sideways.
+ * Set the lap time per rail with --rail-dur. Hidden under reduced motion.
+ * ------------------------------------------------------------------------- */
+@keyframes rail-star {
+  from {
+    top: -140px;
+  }
+  to {
+    top: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail-star {
+    clip-path: inset(0 -24px);
+  }
+  .rail-star::after,
+  .rail-star::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    animation: rail-star var(--rail-dur, 5s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  /* trail: 140px, fading in from nothing to light copper */
+  .rail-star::after {
+    left: -1px;
+    width: 3px;
+    height: 140px;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, transparent, rgba(212, 145, 94, 0.5) 60%, #f2c9a4 96%, #fff1e2);
+  }
+  /* head: a 5px light point with a soft copper bloom, riding the trail's lower end */
+  .rail-star::before {
+    left: -2px;
+    width: 5px;
+    height: 5px;
+    margin-top: 137px;
+    border-radius: 50%;
+    background: #fff1e2;
+    box-shadow:
+      0 0 6px 2px rgba(234, 163, 108, 0.8),
+      0 0 18px 6px rgba(212, 145, 94, 0.35);
+  }
+  :root.light .rail-star::after {
+    background: linear-gradient(to bottom, transparent, rgba(168, 74, 18, 0.45) 60%, #c2611f 96%, #a84a12);
+  }
+  :root.light .rail-star::before {
+    background: #a84a12;
+    box-shadow: 0 0 8px 2px rgba(168, 74, 18, 0.35);
   }
 }

@@ -128,7 +128,7 @@ const totalMs = steps.reduce((s, x) => s + x.ms, 0);
 export function TracePreview({ className }: { className?: string }) {
   return (
     <figure className={cn("flex flex-col gap-3", className)}>
-      <Panel flush className="overflow-hidden">
+      <Panel flush tilt={false} className="overflow-hidden">
         {/* header */}
         <div className="border-b px-[22px] pt-5 pb-4">
           <PanelHeader
@@ -144,7 +144,7 @@ export function TracePreview({ className }: { className?: string }) {
 
         {/* steps on the trace rail */}
         <ol className="relative px-[22px] py-5">
-          <span aria-hidden className="absolute top-8 bottom-10 left-[29.5px] w-px bg-copper/40" />
+          <span aria-hidden className="rail-star absolute top-8 bottom-10 left-[29.5px] w-px bg-copper/40 [--rail-dur:3.6s]" />
           {steps.map((step) => (
             <li key={step.name} className="relative grid grid-cols-[16px_1fr] gap-x-4 pb-5 last:pb-0">
               <span

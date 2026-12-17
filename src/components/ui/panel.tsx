@@ -1,10 +1,12 @@
 import type { LucideIcon } from "lucide-react";
+import TiltedCard from "@/components/TiltedCard";
 import { cn } from "@/lib/utils";
 
 /**
  * Card shell modelled on the React Bits "ActivityRibbon" (micro) container:
  * 24px radius, no visible border (a 1px ring at 6% white), 20/22/18 padding,
- * 14/20 text with -0.02em tracking and tabular figures. A header row with a
+ * 14/20 text with -0.02em tracking. Tabular figures only on readouts: on the whole card,
+ * Inter's tnum also widens hyphens ("Multi - agent"). A header row with a
  * 16px muted icon + 13px medium label on the left and an optional chip on the
  * right; an optional large readout below.
  *
@@ -18,30 +20,21 @@ const ring = "shadow-[0_0_0_1px_var(--hairline)]";
  * on the card crossing the middle of the screen), so phones get the same animation.
  */
 const ringCopper = "shadow-[0_0_0_1px_var(--copper-ring)]";
-/** Hover: copper outline, a soft copper shadow under the lifted card, and the surface step. */
-const ringHover =
-  "lit:shadow-[0_0_0_1px_var(--copper-ring),0_18px_40px_-24px_var(--copper-drop)] lit:bg-card-lit lit:-translate-y-1 motion-reduce:lit:translate-y-0";
 /**
- * Hover fill: a copper spotlight that follows the cursor (--mx/--my, set by
- * PanelPointer) over a copper wash; both rise from the bottom edge (clip-path reveal, so it
- * keeps the 24px corners). It sits on ::after at z -1 inside the panel's own
- * stacking context (`isolate`), so it paints above the card surface and below
- * the content.
+ * Hover: copper outline and the surface step, nothing else. The cursor spotlight, rising copper
+ * wash, copper drop glow and top-edge light were removed: they read as generic AI-site styling.
  */
-const fill =
-  "isolate after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:rounded-[inherit] after:bg-[radial-gradient(280px_circle_at_var(--mx,50%)_var(--my,100%),var(--copper-spot),transparent_70%),linear-gradient(to_top,var(--copper-wash),rgba(122,82,54,0.06)_60%,rgba(122,82,54,0.02))] after:[clip-path:inset(100%_0_0_0_round_24px)] after:transition-[clip-path] after:duration-500 after:ease-[var(--ease)] motion-reduce:after:transition-none lit:after:[clip-path:inset(0_0_0_0_round_24px)]";
-/** Text follows the fill: titles and readouts turn light copper, icons copper, body text lifts. */
+const ringHover = "lit:shadow-[0_0_0_1px_var(--copper-ring)] lit:bg-card-lit";
+/** Text follows: titles and readouts turn light copper, the header icon copper. */
 const textShift =
-  "[&_h3]:transition-colors [&_h3]:duration-300 lit:[&_h3]:!text-copper-soft [&_[data-readout]]:transition-colors [&_[data-readout]]:duration-300 lit:[&_[data-readout]]:!text-copper-soft [&_[data-panel-icon]]:transition-colors [&_[data-panel-icon]]:duration-300 lit:[&_[data-panel-icon]]:!text-copper [&_.type-body]:transition-colors [&_.type-body]:duration-300 lit:[&_.type-body]:!text-foreground/85";
-/** Faint copper light along the top edge, shown on hover. */
-const topGlow =
-  "before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-[linear-gradient(90deg,transparent,rgba(212,145,94,0.7),transparent)] before:opacity-0 before:transition-opacity before:duration-150 lit:before:opacity-100";
+  "[&_h3]:transition-colors [&_h3]:duration-300 lit:[&_h3]:!text-copper-soft [&_[data-readout]]:transition-colors [&_[data-readout]]:duration-300 lit:[&_[data-readout]]:!text-copper-soft [&_[data-panel-icon]]:transition-colors [&_[data-panel-icon]]:duration-300 lit:[&_[data-panel-icon]]:!text-copper";
 
 export function Panel({
   className,
   interactive = false,
   current = false,
   flush = false,
+  tilt = true,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -51,22 +44,25 @@ export function Panel({
   current?: boolean;
   /** No padding (for panels whose content handles its own insets). */
   flush?: boolean;
+  /**
+   * Wrap in React Bits TiltedCard (fluid mode): the card tilts toward the cursor, with a faint
+   * neutral edge light and a shadow that grows as it lifts. On by default for every card.
+   */
+  tilt?: boolean;
 }) {
-  return (
+  const card = (
     <div
       className={cn(
-        // reveal: scroll fade in/out (globals.css)
-        "reveal relative rounded-[24px] bg-card text-sm leading-5 tracking-[-0.02em] tabular-nums",
+        "relative rounded-[24px] bg-card text-sm leading-5 tracking-[-0.02em]",
         current ? ringCopper : ring,
         !flush && "px-[22px] pt-5 pb-[18px]",
         interactive &&
           cn(
             ringHover,
-            topGlow,
-            fill,
             textShift,
-            "transition-[box-shadow,background-color,translate] duration-300 ease-[var(--ease)]",
+            "transition-[box-shadow,background-color] duration-150 ease-[var(--ease)]",
           ),
+        tilt && "h-full",
         className,
       )}
       data-panel-interactive={interactive || undefined}
@@ -74,6 +70,24 @@ export function Panel({
     >
       {children}
     </div>
+  );
+  if (!tilt) return card;
+  return (
+    <TiltedCard
+      fluid
+      containerHeight="100%"
+      radius={24}
+      rotateAmplitude={6}
+      scaleOnHover={1.02}
+      perspective={1000}
+      glare={0.12}
+      shadow={0.45}
+      intro={false}
+      gyroscope={false}
+      showTooltip={false}
+    >
+      {card}
+    </TiltedCard>
   );
 }
 
@@ -131,7 +145,7 @@ export function PanelReadout({ children, className }: { children: React.ReactNod
   return (
     <div
       data-readout
-      className={cn("text-[34px] leading-10 font-medium tracking-[-0.055em] text-foreground", className)}
+      className={cn("text-[34px] leading-10 font-medium tracking-[-0.055em] text-foreground tabular-nums", className)}
     >
       {children}
     </div>

@@ -24,7 +24,9 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { SkillIcon, groupIcons } from "@/components/ui/skill-icon";
 import SoftAurora from "@/components/SoftAurora";
 import SwarmCursor from "@/components/SwarmCursor";
-import { PageSwarm } from "@/components/PageSwarm";
+import AnimatedContent from "@/components/AnimatedContent";
+import { HeroParallax } from "@/components/hero/HeroParallax";
+import TechText from "@/components/TechText";
 import { ResponsivePicture } from "@/components/ui/ResponsivePicture";
 import { cn } from "@/lib/utils";
 import type { ImageKey } from "@/lib/image-manifest";
@@ -165,9 +167,19 @@ const container = "mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12";
 /** ~64px between sections on phones, ~120px on desktop; no hairlines. */
 const section = "py-8 md:py-[60px]";
 
+/* Scroll entrance for every block after the hero (React Bits AnimatedContent, GSAP
+   ScrollTrigger): a 40px rise and fade, both ways. Scrolling down a block rises in from below
+   and lifts out at the top; scrolling up it drops in from above and sinks out at the bottom.
+   Lists and grids stagger their items. Static under prefers-reduced-motion. */
+const rise = { distance: 40, duration: 0.8, ease: "power3.out", once: false } as const;
+const riseEach = { ...rise, stagger: 0.08 } as const;
+
 function SectionHeading({ index, title, children }: { index: string; title: string; children?: React.ReactNode }) {
   return (
-    <div className={cn("reveal", children && "grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:gap-12")}>
+    <AnimatedContent
+      {...rise}
+      className={cn(children && "grid gap-4 lg:grid-cols-[1fr_1.2fr] lg:gap-12")}
+    >
       <div className="flex flex-col gap-3">
         <p className="type-label flex items-center gap-2">
           <span className="type-mono">{index}</span>
@@ -177,7 +189,7 @@ function SectionHeading({ index, title, children }: { index: string; title: stri
       </div>
       {/* intro starts level with the heading (label 20px + gap 12px above it) */}
       {children && <div className="lg:pt-8">{children}</div>}
-    </div>
+    </AnimatedContent>
   );
 }
 
@@ -193,12 +205,31 @@ function Stack({ items }: { items: string[] }) {
   );
 }
 
+/* React Bits TechText on the hero names (canvas wordmarks in Anton at --F): letters assemble
+   from copper specks on load; the letter under the cursor turns into a dashed outline inside a
+   copper selection frame; letters can be dragged or clicked (they spring back). MUHAMMAD also
+   sweeps on its own while the cursor is away. */
+const nameTech = {
+  fontSize: "inherit",
+  fontWeight: 400,
+  letterSpacing: -0.04,
+  color: "#F2EFEA",
+  accentColor: "#d4915e",
+  reveal: "letter",
+  dashLength: 4,
+  dashGap: 2,
+  specks: 15,
+  intro: "assemble",
+  introDuration: 1.8,
+  clickKick: true,
+  guides: false,
+} as const;
+
 export default function Home() {
   return (
     <div className="relative flex-1">
       {/* NAV (height = --nav-h, used by the hero math) */}
       <PanelPointer />
-      <PageSwarm />
       {/* nav, hero and Contact carry "dark": they stay the dark studio in both themes */}
       <header className="dark relative z-50 h-[var(--nav-h)] bg-background text-foreground">
         {/* logo, top left: links home; on phones it stands in for the "Home" tab */}
@@ -269,6 +300,8 @@ export default function Home() {
           className="relative isolate flex min-h-[calc(100svh-var(--nav-h))] flex-col justify-center overflow-hidden"
         >
           <div className="hero-stage relative h-[calc(100svh-var(--nav-h))] min-h-[520px] w-full md:h-[min(calc(100svh-var(--nav-h)),130vw)] md:min-h-[420px]">
+            {/* cursor depth: --hx/--hy for the per-layer parallax (globals.css) */}
+            <HeroParallax />
             {/* studio lamp behind the portrait */}
             <div
               aria-hidden
@@ -276,10 +309,12 @@ export default function Home() {
             />
 
             {/* z-0: "MUHAMMAD", partly hidden by the head */}
-            <h1 className="hero-name-back font-display z-0 text-center text-[#F2EFEA]">
-              Muhammad
-              <span className="sr-only"> Suleman Nagri, {profile.role}</span>
+            <h1 className="sr-only">
+              {profile.name}, {profile.role}
             </h1>
+            <div aria-hidden className="hero-name-back font-display z-0 text-[#F2EFEA]">
+              <TechText text="MUHAMMAD" {...nameTech} sweep speed={0.8} occluder=".hero-portrait img" />
+            </div>
 
             {/* z-10: portrait cutout */}
             <div className="hero-portrait z-10">
@@ -290,15 +325,26 @@ export default function Home() {
                 priority
                 className="w-full"
               />
+              {/* copper rim light on the silhouette edge, on the cursor's side (globals.css: hero-rim) */}
+              <div
+                aria-hidden
+                className="hero-rim"
+                style={{
+                  maskImage:
+                    "url(/images/assets/hero-portrait-cutout-1280.webp), url(/images/assets/hero-portrait-cutout-1280.webp)",
+                  WebkitMaskImage:
+                    "url(/images/assets/hero-portrait-cutout-1280.webp), url(/images/assets/hero-portrait-cutout-1280.webp)",
+                }}
+              />
             </div>
 
             {/* z-20: "SULEMAN" in front of the body */}
-            <p
+            <div
               aria-hidden
-              className="hero-name-front font-display z-20 text-center text-[#F2EFEA] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
+              className="hero-name-front font-display z-20 text-[#F2EFEA] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
             >
-              Suleman
-            </p>
+              <TechText text="SULEMAN" {...nameTech} sweep={false} />
+            </div>
 
             {/* z-30: floating 3D icons */}
             <div aria-hidden className="pointer-events-none absolute inset-0 z-30">
@@ -343,15 +389,31 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              {/* wider: one line with dot separators */}
-              <p className="hidden text-[clamp(0.9375rem,0.85rem+0.3vw,1.125rem)] leading-7 font-medium text-foreground sm:block">
-                {profile.heroRoles.map((r, i) => (
-                  <span key={r}>
-                    {i > 0 && <span className="mx-[0.6em] text-faint">·</span>}
-                    {r}
-                  </span>
-                ))}
-              </p>
+              {/* wider: the role line as a TechText wordmark (types in, outlines the letter under the
+                  cursor). The canvas box is 64px tall for the frame and label; -18px margins keep
+                  the line's own 28px in the layout. */}
+              <p className="sr-only">{profile.heroRoles.join(" · ")}</p>
+              <div
+                aria-hidden
+                className="-my-[18px] hidden h-16 w-[min(560px,90vw)] text-[clamp(0.9375rem,0.85rem+0.3vw,1.125rem)] font-medium text-foreground sm:block"
+              >
+                <TechText
+                  text={profile.heroRoles.join(" · ")}
+                  fontSize="inherit"
+                  fontWeight={500}
+                  letterSpacing={-0.01}
+                  color="#FAFAFA"
+                  accentColor="#d4915e"
+                  reveal="letter"
+                  dashLength={2}
+                  dashGap={1.5}
+                  strokeWidth={1}
+                  specks={8}
+                  intro="type"
+                  introDuration={1.4}
+                  sweep={false}
+                />
+              </div>
               <div className="flex items-center gap-2 md:hidden">
                 <SocialLinks boxed className="flex" />
                 <ThemeToggle boxed />
@@ -369,7 +431,7 @@ export default function Home() {
             <p className="type-body max-w-[60ch]">{profile.summary}</p>
           </SectionHeading>
 
-          <div className="mt-12 grid gap-4 lg:grid-cols-[1.3fr_1fr_1fr]">
+          <AnimatedContent {...riseEach} className="mt-12 grid gap-4 lg:grid-cols-[1.3fr_1fr_1fr]">
             {expertise.map((item, i) => (
               <Panel key={item.title} interactive current={i === 0} className="flex flex-col">
                 <PanelHeader
@@ -392,11 +454,11 @@ export default function Home() {
                 <p className="type-body mt-3">{item.body}</p>
               </Panel>
             ))}
-          </div>
+          </AnimatedContent>
 
           {/* Toolkit: one card per area; every skill is a chip with its tool mark (simple-icons)
               or a lucide icon for what it does. Chips light copper on hover. */}
-          <div className="reveal mt-12 flex items-end justify-between gap-4">
+          <AnimatedContent {...rise} className="mt-12 flex items-end justify-between gap-4">
             <h3 className="type-h3 flex items-center gap-2">
               <Layers aria-hidden className="size-[18px] text-icon-tint" strokeWidth={1.6} />
               Toolkit
@@ -404,8 +466,8 @@ export default function Home() {
             <p className="type-mono">
               {competencies.length} areas · {skillCount} skills
             </p>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          </AnimatedContent>
+          <AnimatedContent {...riseEach} className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {competencies.map((c) => {
               const items = c.items.split(", ");
               return (
@@ -432,7 +494,7 @@ export default function Home() {
                 </Panel>
               );
             })}
-          </div>
+          </AnimatedContent>
         </div>
       </section>
 
@@ -441,7 +503,7 @@ export default function Home() {
         <div className={container}>
           <SectionHeading index="02" title="Experience|Where I've worked" />
           <ol className="relative mt-12 flex flex-col gap-12">
-            <span aria-hidden className="absolute top-2 bottom-2 left-[4px] w-px bg-copper/40" />
+            <span aria-hidden className="rail-star absolute top-2 bottom-2 left-[4px] w-px bg-copper/40 [--rail-dur:7s]" />
             {experience.map((job, i) => (
               <li key={job.company} className="relative grid gap-6 pl-8 lg:grid-cols-[320px_1fr] lg:gap-12">
                 <span
@@ -450,24 +512,28 @@ export default function Home() {
                     i === 0 ? "bg-copper" : "border border-copper/70 bg-background"
                   }`}
                 />
-                <div className="reveal flex flex-col gap-1">
+                <AnimatedContent {...rise} className="flex flex-col gap-1">
                   <span className="type-mono">{job.period}</span>
                   <h3 className="type-h3 mt-1">{job.role}</h3>
                   <p className="text-sm text-foreground/85">
                     {job.company} <span className="text-muted-foreground">· {job.location}</span>
                   </p>
                   {job.note && <p className="type-label mt-2 max-w-[36ch]">{job.note}</p>}
-                </div>
+                </AnimatedContent>
                 <div className="flex flex-col gap-8">
-                  <ul className="flex flex-col gap-3">
+                  <AnimatedContent as="ul" {...riseEach} className="flex flex-col gap-3">
                     {job.points.map((p) => (
-                      <li key={p} className="reveal type-body grid grid-cols-[12px_1fr] gap-3">
+                      <li key={p} className="type-body grid grid-cols-[12px_1fr] gap-3">
                         <span aria-hidden className="mt-3 h-px w-3 bg-muted-foreground/50" />
                         {p}
                       </li>
                     ))}
-                  </ul>
-                  {i === 0 && <TracePreview className="max-w-[720px]" />}
+                  </AnimatedContent>
+                  {i === 0 && (
+                    <AnimatedContent {...rise}>
+                      <TracePreview className="max-w-[720px]" />
+                    </AnimatedContent>
+                  )}
                 </div>
               </li>
             ))}
@@ -479,12 +545,16 @@ export default function Home() {
       <section id="work" className={section}>
         <div className={container}>
           <SectionHeading index="03" title="Selected work|Recent projects" />
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatedContent {...riseEach} className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {projects
               .filter((p) => p.image)
               .map((p) => (
                 <Panel key={p.title} flush interactive className="group flex flex-col p-2">
-                  <div className="overflow-hidden rounded-[16px] shadow-[0_0_0_1px_var(--hairline)]">
+                  {/* screenshot floats a little above the card face as it tilts (TiltedCard parallax) */}
+                  <div
+                    className="tilted-card__float overflow-hidden rounded-[16px] shadow-[0_0_0_1px_var(--hairline)]"
+                    style={{ "--tc-depth": 24 } as React.CSSProperties}
+                  >
                     <ResponsivePicture
                       image={p.image!}
                       alt={`${p.title} screenshot`}
@@ -504,12 +574,13 @@ export default function Home() {
                   </div>
                 </Panel>
               ))}
-          </div>
+          </AnimatedContent>
 
           {projects
             .filter((p) => !p.image)
             .map((p) => (
-              <Panel key={p.title} interactive className="mt-4 grid gap-6 md:grid-cols-[1fr_1.3fr] md:gap-12">
+              <AnimatedContent key={p.title} {...rise} className="mt-4">
+              <Panel interactive className="grid gap-6 md:grid-cols-[1fr_1.3fr] md:gap-12">
                 <div className="flex flex-col gap-3">
                   <PanelHeader
                     icon={PencilRuler}
@@ -523,6 +594,7 @@ export default function Home() {
                   <Stack items={p.stack} />
                 </div>
               </Panel>
+              </AnimatedContent>
             ))}
         </div>
       </section>
@@ -531,7 +603,7 @@ export default function Home() {
       <section id="leadership" className={section}>
         <div className={container}>
           <SectionHeading index="04" title="Leadership|Teaching and community" />
-          <ul className="mt-12 grid gap-4 md:grid-cols-3">
+          <AnimatedContent as="ul" {...riseEach} className="mt-12 grid gap-4 md:grid-cols-3">
             {leadership.map((l) => {
               const current = l.period.endsWith("now");
               return (
@@ -551,7 +623,7 @@ export default function Home() {
                 </li>
               );
             })}
-          </ul>
+          </AnimatedContent>
         </div>
       </section>
 
@@ -559,7 +631,7 @@ export default function Home() {
       <section id="about" className={section}>
         <div className={`${container} flex flex-col gap-8`}>
           <SectionHeading index="05" title="About|Turning enterprise data into answers" />
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <AnimatedContent as="dl" {...riseEach} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {stats.map((s, i) => (
               <Panel key={s.label} interactive>
                 <dt>
@@ -588,8 +660,8 @@ export default function Home() {
                 </dd>
               </Panel>
             ))}
-          </dl>
-          <div className="grid gap-3 md:grid-cols-[1fr_2fr]">
+          </AnimatedContent>
+          <AnimatedContent {...riseEach} className="grid gap-3 md:grid-cols-[1fr_2fr]">
             <Panel className="flex flex-col">
               <PanelHeader icon={GraduationCap} label="Education" />
               <h3 className="mt-6 text-[18px] leading-6 font-medium tracking-[-0.02em] text-foreground">
@@ -619,7 +691,7 @@ export default function Home() {
                 ))}
               </ul>
             </Panel>
-          </div>
+          </AnimatedContent>
         </div>
       </section>
 
@@ -641,7 +713,10 @@ export default function Home() {
           idle="roam"
           clickEffect="burst"
         >
-          <div className={`${container} reveal flex flex-col items-center gap-8 py-8 text-center md:py-16`}>
+          <AnimatedContent
+            {...riseEach}
+            className={`${container} flex flex-col items-center gap-8 py-8 text-center md:py-16`}
+          >
             <div className="flex flex-col items-center gap-3">
               <p className="type-label flex items-center gap-2">
                 <span className="type-mono">06</span>
@@ -672,7 +747,7 @@ export default function Home() {
             >
               GitHub <ArrowUpRight className="size-4" strokeWidth={1.5} />
             </a>
-          </div>
+          </AnimatedContent>
         </SwarmCursor>
       </section>
     </div>

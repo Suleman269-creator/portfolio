@@ -18,7 +18,7 @@ export const profile = {
   instagram: "#",
   lead: "I build agentic and RAG systems that answer questions over enterprise data.",
   /** Hero role line under the names. */
-  heroRoles: ["AI Engineer", "Agentic AI & Data Intelligence", "BI Developer"],
+  heroRoles: ["Full-Stack AI Engineer"],
   summary:
     "AI Engineer specializing in agentic and RAG systems: multi-agent workflows, natural-language-to-SQL pipelines and context-aware chatbots over enterprise data. Full-stack foundation in Python, Node.js, React and PostgreSQL, LLM observability with LangSmith, and a data analytics background in Power BI and SSIS.",
 };
