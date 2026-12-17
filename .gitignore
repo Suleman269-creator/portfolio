@@ -45,3 +45,8 @@ next-env.d.ts
 
 # playwright MCP screenshots/logs
 /.playwright-mcp/
+
+# AI coding-tool config (kept locally, not published)
+CLAUDE.md
+AGENTS.md
+.mcp.json

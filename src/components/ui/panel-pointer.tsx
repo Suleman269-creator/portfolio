@@ -5,34 +5,12 @@ import { useEffect } from "react";
 /**
  * One document-level helper for every interactive Panel. Renders nothing.
  *
- * - Mouse devices: writes the pointer position into --mx / --my on the hovered
- *   panel, so its copper spotlight (see panel.tsx) follows the cursor.
- * - Touch devices (no hover): sets `data-lit` on the panel crossing the middle
- *   band of the screen while scrolling, which triggers the same `lit:` copper
- *   state that hover gives on desktop.
+ * Touch devices (no hover): sets `data-lit` on the panel crossing the middle band of the
+ * screen while scrolling, which triggers the same `lit:` copper state that hover gives on
+ * desktop. (Mouse devices need nothing: `lit:` is a real hover there.)
  */
 export function PanelPointer() {
   useEffect(() => {
-    let frame = 0;
-    let last: PointerEvent | null = null;
-
-    const apply = () => {
-      frame = 0;
-      if (!last) return;
-      const target = (last.target as Element | null)?.closest?.<HTMLElement>("[data-panel-interactive]");
-      if (!target) return;
-      const rect = target.getBoundingClientRect();
-      target.style.setProperty("--mx", `${last.clientX - rect.left}px`);
-      target.style.setProperty("--my", `${last.clientY - rect.top}px`);
-    };
-
-    const onMove = (event: PointerEvent) => {
-      last = event;
-      if (!frame) frame = requestAnimationFrame(apply);
-    };
-
-    document.addEventListener("pointermove", onMove, { passive: true });
-
     // Touch: light the panel(s) inside the middle 20% of the viewport.
     let observer: IntersectionObserver | null = null;
     let idle = 0;
@@ -61,8 +39,6 @@ export function PanelPointer() {
     }
 
     return () => {
-      document.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(frame);
       window.removeEventListener("load", start);
       window.clearTimeout(idle);
       observer?.disconnect();

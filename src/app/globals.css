@@ -15,9 +15,9 @@
 }
 
 /*
- * Fonts: --font-display, --font-serif, --font-sans, --font-mono are set by
+ * Fonts: --font-display, --font-sans, --font-mono are set by
  * next/font on <body> (src/app/layout.tsx). Tailwind's built-in font-sans,
- * font-serif and font-mono utilities read those variables directly.
+ * font-mono utilities read those variables directly.
  */
 
 @theme inline {
@@ -89,9 +89,6 @@
   --card-lit: #16161a; /* lit surface step */
   --copper-soft: #f2c9a4; /* lit titles and readouts */
   --copper-ring: rgba(212, 145, 94, 0.35);
-  --copper-drop: rgba(212, 145, 94, 0.45);
-  --copper-spot: rgba(212, 145, 94, 0.26);
-  --copper-wash: rgba(212, 145, 94, 0.16);
   --positive: #64d6a5;
   --icon-tint: var(--muted-foreground); /* card and chip icons at rest */
   --scroll-thumb: rgba(255, 255, 255, 0.14);
@@ -144,9 +141,6 @@
   --card-lit: #fff8f1;
   --copper-soft: #8f3c10; /* lit titles, 6.9:1 */
   --copper-ring: rgba(168, 74, 18, 0.45);
-  --copper-drop: rgba(168, 74, 18, 0.18);
-  --copper-spot: rgba(240, 132, 64, 0.16);
-  --copper-wash: rgba(240, 132, 64, 0.08);
   --icon-tint: var(--copper); /* card and chip icons carry the accent in light */
   --positive: #2f7d57;
   --scroll-thumb: rgba(26, 23, 20, 0.2);

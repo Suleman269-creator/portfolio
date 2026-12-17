@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Anton, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { Anton, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const display = Anton({
   weight: "400",
   variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const serif = Playfair_Display({
-  variable: "--font-serif",
   subsets: ["latin"],
   display: "swap",
 });
@@ -53,9 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: scrollTopScript }} />
       </head>
       {/* Font variables sit on <body> so they override Tailwind's default
-          --font-sans/--font-serif/--font-mono stacks declared on :root. */}
+          --font-sans/--font-mono stacks declared on :root. */}
       <body
-        className={`${display.variable} ${serif.variable} ${sans.variable} ${mono.variable} min-h-full flex flex-col font-sans`}
+        className={`${display.variable} ${sans.variable} ${mono.variable} min-h-full flex flex-col font-sans`}
       >
         {children}
       </body>

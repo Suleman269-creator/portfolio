@@ -23,14 +23,13 @@ export const profile = {
     "AI Engineer specializing in agentic and RAG systems: multi-agent workflows, natural-language-to-SQL pipelines and context-aware chatbots over enterprise data. Full-stack foundation in Python, Node.js, React and PostgreSQL, LLM observability with LangSmith, and a data analytics background in Power BI and SSIS.",
 };
 
-export const expertise: { title: string; area: string; where: string; body: string; icon: ImageKey; glow: string }[] = [
+export const expertise: { title: string; area: string; where: string; body: string; icon: ImageKey }[] = [
   {
     title: "Agentic AI & RAG",
     area: "Primary focus",
     where: "Sixlogs",
     body: "Multi-agent workflows, retrieval-augmented generation, natural language to SQL and context-graph chatbots, traced with LangSmith.",
     icon: "assets/icon-ai-brain",
-    glow: "rgba(96,165,250,0.2)",
   },
   {
     title: "Analytics & Business Intelligence",
@@ -38,7 +37,6 @@ export const expertise: { title: string; area: string; where: string; body: stri
     where: "Systems Limited",
     body: "Power BI and DAX dashboards, KPI reporting and SSIS ETL pipelines that turn raw data into decisions.",
     icon: "assets/icon-growth-chart",
-    glow: "rgba(52,211,153,0.18)",
   },
   {
     title: "Training & Mentorship",
@@ -46,7 +44,6 @@ export const expertise: { title: string; area: string; where: string; body: stri
     where: "MSN Academy",
     body: "Program lead at MSN Academy and Microsoft Learn Student Ambassador, running workshops and data analytics training.",
     icon: "assets/icon-training-growth",
-    glow: "rgba(251,146,60,0.16)",
   },
 ];
 
