@@ -33,6 +33,11 @@ export const metadata: Metadata = {
     "AI Engineer specializing in agentic AI, RAG and data intelligence. Business Intelligence developer based in Karachi, Pakistan.",
 };
 
+/* Every load starts at the top: no restored scroll position, and a section hash left in the
+   address bar by the nav (#work, ...) is dropped instead of jumped to. */
+const scrollTopScript =
+  'try{history.scrollRestoration="manual";if(location.hash)history.replaceState(null,"",location.pathname+location.search);window.scrollTo(0,0);addEventListener("load",function(){window.scrollTo(0,0)})}catch(e){}';
+
 const themeScript =
   'try{if(localStorage.getItem("theme")==="light"){var c=document.documentElement.classList;c.remove("dark");c.add("light")}}catch(e){}';
 
@@ -44,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Apply a saved light theme before first paint (no dark-to-light flash). See ThemeToggle. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Start at the top on every load and refresh. */}
+        <script dangerouslySetInnerHTML={{ __html: scrollTopScript }} />
       </head>
       {/* Font variables sit on <body> so they override Tailwind's default
           --font-sans/--font-serif/--font-mono stacks declared on :root. */}
